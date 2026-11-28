@@ -1,26 +1,197 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Design tokens. The only place raw colours, font stacks, radii and the type
+ * scale are defined. Everything else uses these through Tailwind utilities
+ * (bg-paper, text-ink, rounded-panel, text-lg, font-display ...).
+ */
+@theme {
+  /* Colour: pink is the brand ink, raspberry carries actions, jet black carries structure */
+  --color-paper: #fbf8f9;
+  --color-sheet: #ffffff;
+  --color-ink: #1b2021;
+  --color-ink-soft: #5b5f6b;
+  --color-line: #ebe3e6;
+  --color-jet: #30343f;
+  --color-berry: #89023e;
+  --color-berry-deep: #6b0231;
+  --color-pink: #ea638c;
+  --color-candy: #ffafcc;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Colour: pastel surfaces that products sit on */
+  --color-blush: #ffd9da;
+  --color-petal: #ffc8dd;
+  --color-thistle: #cdb4db;
+  --color-icy: #bde0fe;
+  --color-sky: #a2d2ff;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Colour: status only */
+  --color-good: #1f7a4d;
+  --color-warn: #a4520a;
+  --color-bad: #c0262d;
+
+  /* Colour: product materials, used by product art only */
+  --color-frame-black: #23242b;
+  --color-frame-white: #fbfbfd;
+  --color-frame-wood: #b98a5e;
+  --color-mug-rim: #e7e9f2;
+
+  /* Type scale (17px base, classical steps) */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1.3;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.3125rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 1.2;
+  --text-2xl: 2.25rem;
+  --text-2xl--line-height: 1.1;
+  --text-3xl: 3rem;
+  --text-3xl--line-height: 1.02;
+  --text-4xl: 4.25rem;
+  --text-4xl--line-height: 0.96;
+  --text-5xl: 4.75rem;
+  --text-5xl--line-height: 1;
+
+  /* Radius: by role, not one size for everything */
+  --radius-print: 3px;
+  --radius-control: 999px;
+  --radius-field: 0.75rem;
+  --radius-panel: 1.25rem;
+  --radius-slab: 2rem;
+
+  /* Shadow: printed objects sitting on a surface; riso = offset pink second ink */
+  --shadow-print: 0 1px 1px rgb(27 32 33 / 0.08), 0 12px 24px -12px rgb(27 32 33 / 0.35);
+  --shadow-riso: 4px 4px 0 var(--color-pink);
+
+  /* Layout */
+  --container-page: 76rem;
+  --spacing-control: 2.75rem; /* 44px minimum touch target */
+
+  /* Motion */
+  --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-rise: rise 0.8s var(--ease-paper) both;
+  --animate-pop-in: pop-in 0.45s var(--ease-paper) both;
+  --animate-toast-in: toast-in 0.4s var(--ease-paper) both;
+  --animate-menu-in: menu-in 0.3s var(--ease-paper) both;
+  --animate-bump: bump 0.55s var(--ease-paper);
+  --animate-register: register 1.4s var(--ease-paper) 0.35s both;
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-marquee-reverse: marquee 44s linear infinite reverse;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop-in {
+    from { opacity: 0; transform: scale(0.94); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(18px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes menu-in {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes bump {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.4) rotate(-10deg); }
+    100% { transform: scale(1); }
+  }
+  /* The second ink slides into registration, like a print run settling. */
+  @keyframes register {
+    from { text-shadow: 0.32em 0.18em 0 var(--riso, var(--color-pink)); }
+    to { text-shadow: 0.045em 0.03em 0 var(--riso, var(--color-pink)); }
+  }
+  @keyframes marquee {
+    to { transform: translate3d(-50%, 0, 0); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --font-display: var(--font-bodoni), "Bodoni 72", Didot, Georgia, serif;
+  --font-sans: var(--font-familjen), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Riso misregistration: a second ink layer printed slightly off. */
+@utility riso {
+  text-shadow: 0.045em 0.03em 0 var(--riso, var(--color-pink));
+}
+
+/* Paper grain over a flat fill, so blush slabs read as printed stock. */
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .12 0 0 0 0 .23 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Scroll reveal, driven by the Reveal component. */
+@layer components {
+  [data-reveal] {
+    transition:
+      opacity 0.9s var(--ease-paper),
+      transform 0.9s var(--ease-paper);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal="out"] {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-berry);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-candy);
+    color: var(--color-ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+    [data-reveal="out"] {
+      transform: none;
+    }
+  }
+}
+
+/* A <details> that slides open and shut. Browsers without ::details-content or
+   interpolate-size just open instantly. Plain CSS rather than @utility so the
+   pseudo-element rules always ship. */
+@layer components {
+  details.disclosure {
+    interpolate-size: allow-keywords;
+  }
+  details.disclosure::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 0.4s var(--ease-paper),
+      content-visibility 0.4s allow-discrete;
+  }
+  details.disclosure[open]::details-content {
+    block-size: auto;
+  }
 }
